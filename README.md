@@ -1,5 +1,8 @@
 # Prompt Editor
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/your-username/prompt-editor)
+
 轻量级模板编辑器通用组件，无任何框架依赖，可方便嵌入其他系统。
 
 ## 特性
@@ -168,3 +171,15 @@ const editor = createEditor(container, {
 - Safari 14+
 
 需要支持 ES Modules。
+
+## 贡献指南
+
+欢迎提交 Issue 和 Pull Request！请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详情。
+
+## 许可证
+
+本项目基于 [MIT](LICENSE) 许可证开源。
+
+## 感谢
+
+感谢所有为该项目做出贡献的开发者！
