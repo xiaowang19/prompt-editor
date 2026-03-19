@@ -1,6 +1,8 @@
 /**
- * 自动补全控制器
- * 实现模板语法提示功能
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 自动补全控制器 - 实现模板语法提示功能
  */
 import {
     PARAM_DEFINITIONS,

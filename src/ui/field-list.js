@@ -1,5 +1,8 @@
 /**
- * 字段列表面板组件
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 字段列表面板组件
  */
 export class FieldList {
     constructor(container, options = {}) {

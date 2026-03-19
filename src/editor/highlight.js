@@ -1,5 +1,8 @@
 /**
- * 语法高亮模块
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 语法高亮模块
  */
 
 const VARIABLE_REGEX = /\{\{(.*?)\}\}/g

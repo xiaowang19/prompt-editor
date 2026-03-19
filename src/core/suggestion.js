@@ -1,6 +1,8 @@
 /**
- * 提示数据定义
- * 定义所有可用的参数和选项
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 提示数据定义 - 定义所有可用的参数和选项
  */
 
 /**

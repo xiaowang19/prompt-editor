@@ -1,6 +1,8 @@
 /**
- * Prompt Editor 主入口
- * 轻量级模板编辑器通用组件
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 主入口文件
  */
 import { Editor } from './editor/editor.js'
 import { FieldList } from './ui/field-list.js'

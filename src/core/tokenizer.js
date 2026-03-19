@@ -1,5 +1,8 @@
 /**
- * 词法分析器 - 将模板字符串拆分为Token序列
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 词法分析器 - 将模板字符串拆分为Token序列
  */
 const VARIABLE_REGEX = /\{\{(.*?)\}\}/g
 

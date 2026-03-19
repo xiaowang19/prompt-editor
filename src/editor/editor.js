@@ -1,5 +1,8 @@
 /**
- * 模板编辑器主控制器
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 模板编辑器主控制器
  */
 import { highlightSyntax, syncHighlightScroll, createHighlightContainer } from './highlight.js'
 import { Navigator } from './navigator.js'

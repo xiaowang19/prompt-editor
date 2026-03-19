@@ -1,6 +1,8 @@
 /**
- * 变量导航模块
- * 支持Tab/Shift+Tab跳转变量
+ * Prompt Editor - 轻量级模板编辑器
+ * @version 1.0.0
+ * @license MIT
+ * @description 变量导航模块 - 支持Tab/Shift+Tab跳转变量
  */
 import { getVariablePositions } from './highlight.js'
 
