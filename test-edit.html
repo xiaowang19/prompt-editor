@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Editor - 编辑模式测试</title>
+    <link rel="stylesheet" href="./styles/editor.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        .test-container {
+            width: 900px;
+            height: 500px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .info {
+            padding: 12px 16px;
+            background: #f0f0f0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prompt Editor - 编辑模式测试</h1>
+    <div class="test-container" id="editor"></div>
+    <div class="info">
+        提示：使用 Tab/Shift+Tab 跳转变量 | 点击字段列表中的字段可跳转 | 点击右上角 📋 图标可隐藏/显示字段列表
+        <br>
+        <strong>自动补全：</strong>输入 <code>{{</code> 触发变量名提示 | 输入 <code>|</code> 触发参数提示 | 使用上下方向键选择，Tab/Enter 确认，ESC 取消
+    </div>
+    <div class="info" style="background: #fff8e1; border-color: #ffe58f;">
+        配置示例：
+        <code>fieldListTogglePosition: { top: 8, right: 20 }</code> - 按钮位置
+        <code>fieldListAnimationDuration: 300</code> - 动画时长（毫秒）
+    </div>
+
+    <script type="module">
+        import { createEditor } from './src/index.js'
+        
+        const instance = createEditor('#editor', {
+            mode: 'edit',
+            fieldList: {
+                showFullInfo: true
+            },
+            showFieldListToggle: true, // 显示字段列表切换按钮
+            fieldListTogglePosition: { top: 8, right: 20 }, // 切换按钮位置（距离右边 20px，避开滚动条）
+            fieldListAnimationDuration: 300, // 切换动画时长（毫秒）
+            initialValue: `# {{ title | desc="文章标题" | required | max=100 }}
+
+---
+
+## 作者信息
+
+作者：{{ author | desc="作者名称" | default="匿名" }}
+邮箱：{{ email | desc="联系邮箱" | type=email }}
+
+---
+
+## 分类标签
+
+分类：{{ category | desc="文章分类" | type=enum | enum="技术,生活,其他" | required }}
+
+---
+
+## 文章摘要
+
+{{ summary | desc="简要描述" | type=textarea | max=200 }}
+
+---
+
+## 正文内容
+
+{{ content | desc="详细内容" | type=textarea }}
+
+---
+
+## 发布信息
+
+是否发布：{{ published | desc="是否立即发布" | type=boolean | default=false }}
+发布时间：{{ publish_date | desc="发布日期" }}
+`,
+            onChange: (data) => {
+                console.log('内容变化:', data.content.length, '字符')
+                console.log('字段:', data.fields.map(f => f.name))
+            },
+            onFieldClick: (field) => {
+                console.log('点击字段:', field)
+            }
+        })
+
+        window.editorInstance = instance
+    </script>
+</body>
+</html>

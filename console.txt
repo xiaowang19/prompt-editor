@@ -1,0 +1,5 @@
+editor.js:114 [handleInput] 调用同步函数
+editor.js:162 [Sync] 光标位置: 70 editingVar: k start=67
+editor.js:190 [Sync] oldEditingVar: author start=67
+test-use.html:87 内容变化: 432 字符
+test-use.html:88 字段: (8) ['title', 'k', 'email', 'author', 'category', 'summary', 'content', 'author']0: "title"1: "k"2: "email"3: "author"4: "category"5: "summary"6: "content"7: "author"length: 8[[Prototype]]: Array(0)
