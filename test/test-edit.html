@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prompt Editor - 编辑模式测试</title>
-    <link rel="stylesheet" href="./styles/editor.css">
+    <link rel="stylesheet" href="../styles/editor.css">
     <style>
         body {
             margin: 0;
@@ -15,14 +15,31 @@
         h1 {
             font-size: 20px;
             margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .back-link {
+            font-size: 14px;
+            color: #1976d2;
+            text-decoration: none;
+            padding: 4px 12px;
+            border: 1px solid #1976d2;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: #1976d2;
+            color: #fff;
         }
         .test-container {
-            width: 900px;
-            height: 500px;
+            width: 100%;
+            height: 600px;
             margin: 0 auto;
             background: #fff;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
         }
         .info {
             padding: 12px 16px;
@@ -34,21 +51,35 @@
     </style>
 </head>
 <body>
-    <h1>Prompt Editor - 编辑模式测试</h1>
+    <h1>
+        Prompt Editor - 编辑模式测试
+        <a href="../index.html" class="back-link">← 返回首页</a>
+    </h1>
     <div class="test-container" id="editor"></div>
+    <div class="info" style="background: #e3f2fd; border-color: #90caf9;">
+        <strong>📖 编辑模式说明：</strong>字段列表实时更新，适合模板设计阶段。右侧面板显示所有检测到的变量字段。
+    </div>
     <div class="info">
-        提示：使用 Tab/Shift+Tab 跳转变量 | 点击字段列表中的字段可跳转 | 点击右上角 📋 图标可隐藏/显示字段列表
-        <br>
-        <strong>自动补全：</strong>输入 <code>{{</code> 触发变量名提示 | 输入 <code>|</code> 触发参数提示 | 使用上下方向键选择，Tab/Enter 确认，ESC 取消
+        <strong>⌨️ 基本操作：</strong>
+        <br>• Tab / Shift+Tab：跳转到下一个/上一个变量
+        <br>• 点击右侧字段列表：快速跳转到对应变量位置
+        <br>• 点击右上角 📋 图标：隐藏/显示字段列表面板
+    </div>
+    <div class="info">
+        <strong>✨ 自动补全：</strong>
+        <br>• 输入 <code>{{</code>：触发变量名提示
+        <br>• 输入 <code>|</code>：触发参数属性提示
+        <br>• 使用 ↑↓ 方向键选择，Tab/Enter 确认，ESC 取消
     </div>
     <div class="info" style="background: #fff8e1; border-color: #ffe58f;">
-        配置示例：
-        <code>fieldListTogglePosition: { top: 8, right: 20 }</code> - 按钮位置
-        <code>fieldListAnimationDuration: 300</code> - 动画时长（毫秒）
+        <strong>⚙️ 关键配置：</strong>
+        <br><code>mode: 'edit'</code> - 编辑模式（字段列表实时更新）
+        <br><code>showFieldListToggle: true</code> - 显示字段列表切换按钮
+        <br><code>fieldListTogglePosition: { top: 8, right: 20 }</code> - 切换按钮位置
     </div>
 
     <script type="module">
-        import { createEditor } from './src/index.js'
+        import { createEditor } from '../src/index.js'
         
         const instance = createEditor('#editor', {
             mode: 'edit',

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Editor - 模板编辑器</title>
+    <link rel="stylesheet" href="styles/editor.css">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: rgba(22, 27, 34, 0.8);
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-cyan: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-purple: #a371f7;
+            --accent-orange: #f0883e;
+            --border-color: #30363d;
+            --glow-cyan: 0 0 20px rgba(88, 166, 255, 0.3);
+            --glow-purple: 0 0 20px rgba(163, 113, 247, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1a1f2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(13, 17, 23, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(88, 166, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(163, 113, 247, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--accent-green);
+            margin-bottom: 24px;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Code Demo */
+        .code-demo {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-demo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-demo-window {
+            display: flex;
+            gap: 8px;
+            position: absolute;
+            top: 12px;
+            left: 16px;
+        }
+
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .window-dot.red { background: #ff5f56; }
+        .window-dot.yellow { background: #ffbd2e; }
+        .window-dot.green { background: #27ca40; }
+
+        .code-demo-content {
+            margin-top: 24px;
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .code-line {
+            display: block;
+            white-space: pre;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        .code-line.done {
+            opacity: 1;
+            animation: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-keyword { color: var(--accent-purple); }
+        .code-string { color: var(--accent-green); }
+        .code-comment { color: var(--text-secondary); }
+        .code-variable { color: var(--accent-cyan); }
+        .code-prop { color: var(--accent-orange); }
+
+        /* Features Section */
+        .features {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .section-title h2 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .section-title p {
+            color: var(--text-secondary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(88, 166, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Playground Section */
+        .playground {
+            padding: 80px 0;
+            background: var(--bg-secondary);
+        }
+
+        .playground-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .playground-card {
+            width: 100%;
+        }
+
+        .playground-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .playground-card:hover {
+            border-color: var(--accent-purple);
+            box-shadow: var(--glow-purple);
+        }
+
+        .playground-preview {
+            height: 720px;
+            background: #1e2430;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .playground-card {
+            margin-bottom: 24px;
+        }
+
+        .playground-preview iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            overflow: hidden;
+        }
+
+        .playground-info {
+            padding: 24px;
+        }
+
+        .playground-info h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-cyan);
+            border-radius: 4px;
+        }
+
+        .mode-badge.use {
+            background: rgba(163, 113, 247, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .playground-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .playground-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-size: 14px;
+            transition: gap 0.3s;
+        }
+
+        .playground-link:hover {
+            gap: 12px;
+        }
+
+        /* Quick Start */
+        .quickstart {
+            padding: 80px 0;
+        }
+
+        .code-block {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-block-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .code-block pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .code-block code {
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .playground-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">📝</div>
+                <span>Prompt Editor</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#features">特性</a>
+                <a href="#playground">示例</a>
+                <a href="#quickstart">快速开始</a>
+                <a href="https://github.com" target="_blank">GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                100% 原生 JavaScript
+            </div>
+            <h1>轻量级模板编辑器</h1>
+            <p class="hero-subtitle">
+                无任何框架依赖，可方便嵌入其他系统。支持变量语法、AST 解析、语法高亮、自动补全和实时预览。
+            </p>
+
+            <div class="code-demo">
+                <div class="code-demo-window">
+                    <span class="window-dot red"></span>
+                    <span class="window-dot yellow"></span>
+                    <span class="window-dot green"></span>
+                </div>
+                <div class="code-demo-content" id="typing-effect"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>核心特性</h2>
+                <p>专为模板编辑设计的强大功能</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>轻量无依赖</h3>
+                    <p>纯原生 JavaScript 实现，无任何框架依赖，体积小巧，嵌入即用</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>两种模式</h3>
+                    <p>编辑模式实时更新字段列表，使用模式适合已有模板的填写场景</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>语法高亮</h3>
+                    <p>变量语法智能高亮显示，代码清晰易读，提升编辑体验</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>变量导航</h3>
+                    <p>Tab/Shift+Tab 快速跳转变量，光标智能定位，提升输入效率</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="playground" id="playground">
+        <div class="container">
+            <div class="section-title">
+                <h2>在线示例</h2>
+                <p>点击即可体验两种模式的差异</p>
+            </div>
+            <div class="playground-grid">
+                <div class="playground-card">
+                    <div class="playground-preview">
+                        <iframe src="test/test-edit.html"></iframe>
+                    </div>
+                    <div class="playground-info">
+                        <h3>
+                            编辑模式
+                            <span class="mode-badge">edit</span>
+                        </h3>
+                        <p>字段列表实时更新，适合模板设计和测试阶段。右侧显示字段列表面板。</p>
+                        <a href="test/test-edit.html" class="playground-link">
+                            打开示例 →
+                        </a>
+                    </div>
+                </div>
+                <div class="playground-card">
+                    <div class="playground-preview">
+                        <iframe src="test/test-use.html"></iframe>
+                    </div>
+                    <div class="playground-info">
+                        <h3>
+                            使用模式
+                            <span class="mode-badge use">use</span>
+                        </h3>
+                        <p>字段列表初始化后不再更新，支持同名字段同步，适合最终用户填写。</p>
+                        <a href="test/test-use.html" class="playground-link">
+                            打开示例 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="quickstart" id="quickstart">
+        <div class="container">
+            <div class="section-title">
+                <h2>快速开始</h2>
+                <p>只需几行代码即可集成到你的项目</p>
+            </div>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-title">index.html</span>
+                </div>
+                <pre><code><span class="code-comment">// 引入编辑器</span>
+<span class="code-keyword">import</span> { createEditor } <span class="code-keyword">from</span> <span class="code-string">'./src/index.js'</span>
+
+<span class="code-comment">// 创建实例</span>
+<span class="code-keyword">const</span> instance = createEditor(<span class="code-string">'#editor'</span>, {
+    <span class="code-prop">mode</span>: <span class="code-string">'edit'</span>,
+    <span class="code-prop">initialValue</span>: <span class="code-string">'# {{ title | desc="标题" | required }}'</span>,
+    <span class="code-prop">onChange</span>: (data) => {
+        console.log(<span class="code-string">'模板内容:'</span>, data.content)
+    }
+})
+
+<span class="code-comment">// 获取内容</span>
+<span class="code-keyword">const</span> content = instance.editor.getContent()</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Prompt Editor © 2026 | 基于 MIT 许可证开源</p>
+            <p style="margin-top: 8px;">
+                <a href="https://github.com" target="_blank">GitHub</a> ·
+                <a href="README.md">文档</a> ·
+                <a href="CONTRIBUTING.md">贡献指南</a>
+            </p>
+        </div>
+    </footer>
+
+    <script type="module">
+        // 打字机效果
+        const codeLines = [
+            '<span class="code-comment">// 创建模板编辑器</span>',
+            '<span class="code-keyword">import</span> { createEditor } <span class="code-keyword">from</span> <span class="code-string">\'./src/index.js\'</span>',
+            '',
+            '<span class="code-keyword">const</span> editor = createEditor(<span class="code-string">\'#editor\'</span>, {',
+            '    <span class="code-prop">mode</span>: <span class="code-string">\'edit\'</span>,',
+            '    <span class="code-prop">initialValue</span>: <span class="code-string">\'# {{ title | desc="文章标题" | required }}\n<span class="code-comment">作者：{{ author | default="匿名" }}</span>\'</span>',
+            '})'
+        ]
+
+        const container = document.getElementById('typing-effect')
+        let lineIndex = 0
+
+        function typeCode() {
+            if (lineIndex >= codeLines.length) {
+                setTimeout(() => {
+                    lineIndex = 0
+                    container.innerHTML = ''
+                    typeCode()
+                }, 3000)
+                return
+            }
+
+            const line = codeLines[lineIndex]
+            // 空行直接跳过，不显示
+            if (line === '') {
+                lineIndex++
+                setTimeout(typeCode, 200)
+                return
+            }
+
+            // 所有行都累加显示，只有新行有动画
+            // 先给已存在的行添加完成状态（不再播放动画）
+            const existingLines = container.querySelectorAll('.code-line')
+            existingLines.forEach(line => line.classList.add('done'))
+
+            // 添加新行，它会播放动画
+            container.innerHTML += '<div class="code-line">' + line + '</div>'
+            lineIndex++
+            // 减慢动画速度，每行 400ms
+            setTimeout(typeCode, 400)
+        }
+
+        typeCode()
+    </script>
+</body>
+</html>
